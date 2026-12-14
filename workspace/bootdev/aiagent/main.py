@@ -16,25 +16,26 @@ def main():
 
     # prompt = "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."
     parser = argparse.ArgumentParser(description="My super cool chatbot")
-    parser.add_argument("user_prompt", type=str, help="Enter your prompt here! Don't forget the quotation marks!")
+    parser.add_argument("user_prompt", type=str, help="Enter your prompt here! Don't forget the quotation marks!") # All of this adds arguments to running the code in the terminal. For example, this one adds -h and --help, as well as the prompt the user must input
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output") # This one adds --verbose as a bool
     args = parser.parse_args()
     # Now we can access `args.user_prompt`
     prompt = args.user_prompt
-    print(f"User Prompt: {prompt}")
+    messages = [
+        {"role": "user", "content": prompt},
+    ]
+
     # response is a ChatCompletion object
     response = client.chat.completions.create(
         model="openrouter/free", # This grabs a random free LLM to use (since some free models rotate out)
-        messages=[
-            {
-                "role": "user",
-                "content": prompt,
-            }
-        ],
+        messages=messages
     )
 
     if response.usage is None:
         raise RuntimeError("Failed API Request: completions.create.usage is None")
-    print(f"Prompt tokens: {response.usage.prompt_tokens}")
-    print(f"Response tokens: {response.usage.completion_tokens}")
+    if args.verbose:
+        print(f"User prompt: {prompt}")
+        print(f"Prompt tokens: {response.usage.prompt_tokens}")
+        print(f"Response tokens: {response.usage.completion_tokens}")
     print(f"Response: \n{response.choices[0].message.content}") # This is where the response is held
 main()
