@@ -1,4 +1,13 @@
-# .env file
-.env
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
 
-.venv/
+# Virtual environment
+.venv
+
+# Local environment variables and secrets
+.env
