@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 import argparse
+from prompts import system_prompt
 
 def main():
     load_dotenv()
@@ -22,6 +23,7 @@ def main():
     # Now we can access `args.user_prompt`
     prompt = args.user_prompt
     messages = [
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": prompt},
     ]
 
