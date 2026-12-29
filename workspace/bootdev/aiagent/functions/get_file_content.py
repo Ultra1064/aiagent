@@ -1,7 +1,7 @@
 import os
 from config import MAX_CHARS
 
-schema_get_files_content = {
+schema_get_file_content = {
     "type": "function",
     "function": {
         "name": "get_file_content",
