@@ -1,5 +1,25 @@
 import os
 
+schema_write_file = {
+    "type": "function",
+    "function": {
+        "name": "write_file",
+        "description": "Writes contents at the file located at the designated file path",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "The location of the file, in file path form",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "The text that will be written to the file at file_path",
+                },
+            },
+        },
+    },
+}
 def write_file(working_directory: str, file_path: str, content: str) -> str:
     try:
         working_dir_abs = os.path.abspath(working_directory)

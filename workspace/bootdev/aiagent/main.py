@@ -3,6 +3,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 import argparse
 from prompts import system_prompt
+from call_functions import available_functions
+import json
 
 def main():
     load_dotenv()
@@ -30,14 +32,23 @@ def main():
     # response is a ChatCompletion object
     response = client.chat.completions.create(
         model="openrouter/free", # This grabs a random free LLM to use (since some free models rotate out)
-        messages=messages
+        messages=messages,
+        tools=available_functions,
     )
 
     if response.usage is None:
         raise RuntimeError("Failed API Request: completions.create.usage is None")
-    if args.verbose:
-        print(f"User prompt: {prompt}")
-        print(f"Prompt tokens: {response.usage.prompt_tokens}")
-        print(f"Response tokens: {response.usage.completion_tokens}")
-    print(f"Response: \n{response.choices[0].message.content}") # This is where the response is held
+
+    message = response.choices[0].message
+
+    if message.tool_calls is not None:
+        for tool_call in message.tool_calls:
+            function_args = json.loads(tool_call.function.arguments or "{}")
+            print(f"Calling function: {tool_call.function.name}({function_args})")
+    else:
+        if args.verbose:
+            print(f"User prompt: {prompt}")
+            print(f"Prompt tokens: {response.usage.prompt_tokens}")
+            print(f"Response tokens: {response.usage.completion_tokens}")
+        print(f"Response: \n{message.content}") # This is where the response is held
 main()
