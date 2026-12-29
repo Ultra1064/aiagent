@@ -1,11 +1,13 @@
 import os
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import OpenAI, RateLimitError
 import argparse
 from prompts import system_prompt
 from call_function import available_functions, call_function
 # import json # Not used here anymore
 import sys
+
+# IMPORTANT NOTE: All packages and modules are objects, importing them binds them to a variable with the same name.
 
 def main():
     MAX_ITERATIONS = 20
@@ -31,13 +33,16 @@ def main():
         {"role": "user", "content": prompt},
     ]
     success = False # This bool will be used after the loop to confirm if the AI succeeded
-    for _ in range(MAX_ITERATIONS): # The LLM will run 20 times MAX to try and complete its task
-        # response is a ChatCompletion object
-        response = client.chat.completions.create(
-            model="openrouter/free", # This grabs a random free LLM to use (since some free models rotate out)
-            messages=messages,
-            tools=available_functions,
-        )
+    for _ in range(MAX_ITERATIONS): # The LLM will run MAX_ITERATIONS times MAX to try and complete its task
+        try:
+            # response is a ChatCompletion object
+            response = client.chat.completions.create(
+                model="openrouter/free", # This grabs a random free LLM to use (since some free models rotate out)
+                messages=messages,
+                tools=available_functions,
+            )
+        except openai.RateLimitError:
+            sys.exit("Daily rate limit reached. Please wait for reset or use credits.")
 
         if response.usage is None:
             raise RuntimeError("Failed API Request: completions.create.usage is None")
