@@ -1,0 +1,1 @@
+Hi! Thanks for checking this out. This is a cool little ai agent I made through bootdev. I just want to warn you though, the only real guardrail this thing has is making sure it doesn't look beyond what you specify as a "working directory." With this in mind, please don't use this, it can be pretty dangerous for your computer. Stick with the good ol' Claude or ChatGPT.
